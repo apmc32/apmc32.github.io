@@ -324,34 +324,34 @@ const bank=[
   {
     "id": 41,
     "slot": 21,
-    "axis": "S",
-    "key": "A",
+    "axis": "IO",
+    "key": "I",
     "context": "private",
-    "text": "やりたいことが多い休日は、考え続けるより一つずつ実行する方が気持ちよく過ごせる。"
+    "text": "休日に初めてのことを始めるとき、まず説明や体験談を読んでから考える方が理解しやすい。"
   },
   {
     "id": 42,
     "slot": 21,
-    "axis": "S",
-    "key": "A",
+    "axis": "IO",
+    "key": "I",
     "context": "private",
-    "text": "趣味で作っている物が完成しないとき、まず形にしてから直す方法が自分に合う。"
+    "text": "友達から知らない話題を聞いたとき、まず相手の話をじっくり聞いてから自分の考えをまとめたい。"
   },
   {
     "id": 43,
     "slot": 22,
-    "axis": "S",
-    "key": "P",
+    "axis": "IO",
+    "key": "O",
     "context": "private",
-    "text": "友達と予定を決める際、条件を整理してから候補を絞る方が自分に合う。"
+    "text": "趣味で新しいことを覚えるとき、実際に作ったり試したりすると考えが整理される。"
   },
   {
     "id": 44,
     "slot": 22,
-    "axis": "S",
-    "key": "P",
+    "axis": "IO",
+    "key": "O",
     "context": "private",
-    "text": "何かを上達させたいとき、苦手な点を見つけて練習の順番を決める方法が好きだ。"
+    "text": "友達と話しているうちに、自分が本当は何を考えているのか分かることが多い。"
   },
   {
     "id": 45,
@@ -420,41 +420,41 @@ const bank=[
   {
     "id": 53,
     "slot": 27,
-    "axis": "S",
-    "key": "M",
+    "axis": "IO",
+    "key": "I",
     "context": "work",
-    "text": "仕事で複数人が関わるとき、それぞれが困らないように情報や作業を整える役割が好きだ。"
+    "text": "仕事で初めて担当する作業は、手順や見本を見てから自分で整理する方が理解しやすい。"
   },
   {
     "id": 54,
     "slot": 27,
-    "axis": "S",
-    "key": "M",
+    "axis": "IO",
+    "key": "I",
     "context": "work",
-    "text": "忙しい職場では、抜け漏れが起きない仕組みを整える仕事にやりがいを感じる。"
+    "text": "職場で問題が起きたとき、まず状況や関係者の話を聞いてから考えをまとめたい。"
   },
   {
     "id": 55,
     "slot": 28,
-    "axis": "S",
-    "key": "C",
+    "axis": "IO",
+    "key": "O",
     "context": "work",
-    "text": "仕事の改善を任されたら、違う分野の考え方を組み合わせることに楽しさを感じる。"
+    "text": "仕事のアイデアは、仮の案を書き出してみると考えがまとまりやすい。"
   },
   {
     "id": 56,
     "slot": 28,
-    "axis": "S",
-    "key": "C",
+    "axis": "IO",
+    "key": "O",
     "context": "work",
-    "text": "仕事で新しい商品やサービスを考える場面では、まだ試されていない案を考えたい。"
+    "text": "新しい仕事の進め方は、実際に試したり人に説明したりすることで理解しやすくなる。"
   },
   {
     "id": 57,
     "slot": 29,
     "axis": "U",
     "key": "A",
-    "context": "other",
+    "context": "private",
     "text": "友達が十分な準備を待たず、できる範囲で新しいことを始める姿勢には共感できる。"
   },
   {
@@ -462,7 +462,7 @@ const bank=[
     "slot": 29,
     "axis": "U",
     "key": "A",
-    "context": "other",
+    "context": "private",
     "text": "みんなが迷っているとき、最初に行動を起こす人を見ると、その考え方に納得できる。"
   },
   {
@@ -470,7 +470,7 @@ const bank=[
     "slot": 30,
     "axis": "U",
     "key": "P",
-    "context": "other",
+    "context": "private",
     "text": "友達が楽しみな旅行でも、費用や日程を事前に詳しく確認する気持ちは理解できる。"
   },
   {
@@ -478,7 +478,7 @@ const bank=[
     "slot": 30,
     "axis": "U",
     "key": "P",
-    "context": "other",
+    "context": "private",
     "text": "すぐに答えを出さず、理由や根拠を整理してから判断する人の考え方に共感できる。"
   },
   {
@@ -486,7 +486,7 @@ const bank=[
     "slot": 31,
     "axis": "U",
     "key": "M",
-    "context": "other",
+    "context": "private",
     "text": "友達が自分の希望よりも、グループ全員が安心して楽しめることを優先する気持ちは理解できる。"
   },
   {
@@ -494,7 +494,7 @@ const bank=[
     "slot": 31,
     "axis": "U",
     "key": "M",
-    "context": "other",
+    "context": "private",
     "text": "新しいことを始める前に、周りの人が困らないかを確認する人の考え方に共感できる。"
   },
   {
@@ -502,7 +502,7 @@ const bank=[
     "slot": 32,
     "axis": "U",
     "key": "C",
-    "context": "other",
+    "context": "private",
     "text": "友達がいつもの店より、まだ行ったことのない店を選びたがる気持ちは理解できる。"
   },
   {
@@ -510,7 +510,7 @@ const bank=[
     "slot": 32,
     "axis": "U",
     "key": "C",
-    "context": "other",
+    "context": "private",
     "text": "今の方法でも問題ないのに、もっと面白い方法がないか考える人の気持ちが分かる。"
   },
   {
@@ -518,7 +518,7 @@ const bank=[
     "slot": 33,
     "axis": "U",
     "key": "A",
-    "context": "other",
+    "context": "work",
     "text": "仕事で困っているとき、細かい説明よりもまず手を貸してくれる人の考え方に共感する。"
   },
   {
@@ -526,15 +526,15 @@ const bank=[
     "slot": 33,
     "axis": "U",
     "key": "A",
-    "context": "other",
-    "text": "予定が崩れたとき、悩むよりその場でできることを始めようとする人に納得できる。"
+    "context": "work",
+    "text": "職場で予定が崩れたとき、悩むよりその場でできることを始めようとする人に納得できる。"
   },
   {
     "id": 67,
     "slot": 34,
     "axis": "U",
     "key": "P",
-    "context": "other",
+    "context": "work",
     "text": "仕事で急いでいても、一度立ち止まって目的と手順を整理する人の考え方に納得できる。"
   },
   {
@@ -542,15 +542,15 @@ const bank=[
     "slot": 34,
     "axis": "U",
     "key": "P",
-    "context": "other",
-    "text": "友達が買い物の前に複数の候補を比較する気持ちがよく分かる。"
+    "context": "work",
+    "text": "仕事で新しい道具や方法を選ぶ前に、複数の候補を比較する人の気持ちがよく分かる。"
   },
   {
     "id": 69,
     "slot": 35,
     "axis": "U",
     "key": "M",
-    "context": "other",
+    "context": "work",
     "text": "仕事で成果を急ぐよりも、ミスを防ぎ安定して続けられることを大切にする人の気持ちが分かる。"
   },
   {
@@ -558,15 +558,15 @@ const bank=[
     "slot": 35,
     "axis": "U",
     "key": "M",
-    "context": "other",
-    "text": "友達が集まりの幹事をするとき、参加者全員の都合を優先する理由に納得できる。"
+    "context": "work",
+    "text": "職場で作業を分担するとき、全員の負担が偏らないよう考える人の理由に納得できる。"
   },
   {
     "id": 71,
     "slot": 36,
     "axis": "U",
     "key": "C",
-    "context": "other",
+    "context": "work",
     "text": "仕事で前例のない提案が出たとき、まずその可能性を考えたいという人に共感できる。"
   },
   {
@@ -574,72 +574,72 @@ const bank=[
     "slot": 36,
     "axis": "U",
     "key": "C",
-    "context": "other",
-    "text": "友達が失敗した出来事を、新しい発見のきっかけとして楽しむ気持ちが分かる。"
+    "context": "work",
+    "text": "仕事で失敗しても、新しい発見のきっかけにしようとする人の気持ちが分かる。"
   },
   {
     "id": 73,
     "slot": 37,
     "axis": "IO",
     "key": "I",
-    "context": "mixed",
-    "text": "新しいことを覚えるときは、まず説明や見本から情報を得て、頭の中で整理する方が理解しやすい。"
+    "context": "private",
+    "text": "新しい趣味を覚えるときは、まず説明や見本から情報を得て、頭の中で整理する方が理解しやすい。"
   },
   {
     "id": 74,
     "slot": 37,
     "axis": "IO",
     "key": "I",
-    "context": "mixed",
-    "text": "会話で知らない考え方に出会うと、相手の話を聞いてから自分の考えをまとめる方が自然だ。"
+    "context": "private",
+    "text": "プライベートで悩んだとき、まず起きたことを一人で振り返ってから考えを人に伝えたい。"
   },
   {
     "id": 75,
     "slot": 38,
     "axis": "IO",
     "key": "O",
-    "context": "mixed",
-    "text": "考えがまだまとまっていないときでも、誰かに話し始めると自分の考えが見えてくる。"
+    "context": "private",
+    "text": "休日の予定を決めるとき、考えをメモに書き出すと自分の希望がはっきりすることが多い。"
   },
   {
     "id": 76,
     "slot": 38,
     "axis": "IO",
     "key": "O",
-    "context": "mixed",
-    "text": "新しい方法を理解したいとき、自分なりに説明したり試作品を作ったりすると考えが整理される。"
+    "context": "private",
+    "text": "趣味のアイデアは、仮の案を友達に見せて反応を聞くことで考えが深まりやすい。"
   },
   {
     "id": 77,
     "slot": 39,
     "axis": "IO",
     "key": "I",
-    "context": "mixed",
-    "text": "仕事や生活で悩んだときは、まず起きたことを振り返り、情報を整理してから考えを伝えたい。"
+    "context": "work",
+    "text": "仕事で判断に迷ったときは、資料や記録を確認してから自分の考えをまとめたい。"
   },
   {
     "id": 78,
     "slot": 39,
     "axis": "IO",
     "key": "I",
-    "context": "mixed",
-    "text": "新しいアイデアを考えるときは、まず関連する情報や事例を集める方が発想を深めやすい。"
+    "context": "work",
+    "text": "会議で初めて聞く意見が出たとき、まず他の人の意見を聞いてから自分の考えを伝えたい。"
   },
   {
     "id": 79,
     "slot": 40,
     "axis": "IO",
     "key": "O",
-    "context": "mixed",
-    "text": "何かを決めるとき、考えをメモや図に書き出すことで自分の考えがはっきりすることが多い。"
+    "context": "work",
+    "text": "職場で判断に迷ったときは、考えを図やメモに書き出すと整理しやすい。"
   },
   {
     "id": 80,
     "slot": 40,
     "axis": "IO",
     "key": "O",
-    "context": "mixed",
-    "text": "仕事や趣味のアイデアは、仮の案を人に見せて反応を聞くことで考えが深まりやすい。"
+    "context": "work",
+    "text": "会議や打ち合わせでは、まず自分の案を話し、やり取りする中で考えを深めることが多い。"
   }
 ];
 const codes=["ACM","AAC","AAP","APM","PAC","PPA","PPM","PMC","MPA","MMP","MMC","MCA","CMP","CCM","CCA","CAP"];
@@ -647,32 +647,47 @@ function shuffle(xs,rng=Math.random){const a=xs.slice();for(let i=a.length-1;i>0
 function draw(previousIds=[],rng=Math.random){const prev=new Set(previousIds),slots=[...new Set(bank.map(q=>q.slot))];const chosen=slots.map(slot=>{const pool=bank.filter(q=>q.slot===slot);return shuffle(pool.filter(q=>!prev.has(q.id)),rng)[0]||shuffle(pool,rng)[0]});return shuffle(chosen,rng)}
 function score(answers,form,tieAnswers={}){
  if(form.length!==40||new Set(form.map(q=>q.id)).size!==40||Object.keys(answers).length!==40)throw Error("40 answers required");
- const keys={R:"APMC",W:"APMC",S:"APMC",U:"APMC",IO:"IO"};
- const totals={},counts={},means={},n={},ready={};
- for(const [axis,ks] of Object.entries(keys)){totals[axis]={};counts[axis]={};means[axis]={};n[axis]=0;for(const k of ks){totals[axis][k]=0;counts[axis][k]=0}}
- for(const q of form){const a=answers[q.id];if(a==="na")continue;if(!Number.isInteger(a)||a<1||a>5)throw Error("invalid response");totals[q.axis][q.key]+=(a-1)/4;counts[q.axis][q.key]++;n[q.axis]++}
- for(const [axis,ks] of Object.entries(keys)){for(const k of ks)means[axis][k]=counts[axis][k]?totals[axis][k]/counts[axis][k]:null;ready[axis]=n[axis]>=({R:6,W:6,S:8,U:6,IO:3}[axis])&&[...ks].every(k=>counts[axis][k]>=(axis==="S"?2:1))}
- const ranked=ready.R&&ready.S&&ready.U?codes.map(code=>({code,score:(means.R[code[0]]+means.S[code[1]]+means.U[code[2]])/3})).sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code)):[];
- const near=ranked.filter(x=>ranked[0].score-x.score<=.08+1e-9);
- const insufficient=!ranked.length;
- const undifferentiated=!insufficient&&(near.length>4||ranked[0].score-ranked.at(-1).score<.08||ranked[0].score<=.5);
- let best=ranked.filter(x=>ranked[0].score-x.score<=1e-9).map(x=>x.code);
- let tieBreak=null;
- // Ask a direct preference only when the highest scores are exactly tied.
- for(const [i,axis] of ['R','S','U'].entries()){
-  if(best.length<=1)break;
-  const options=[...new Set(best.map(code=>code[i]))].sort();
-  if(options.length<=1)continue;
-  if(!options.includes(tieAnswers[axis])){tieBreak={axis,options};break}
-  best=best.filter(code=>code[i]===tieAnswers[axis]);
+ const keys={B:"APMC",S:"APMC",U:"APMC",IO:"IO"},expected={B:8,S:4,U:4,IO:4};
+ function profile(context){
+  const totals={},counts={},means={},n={},ready={};
+  for(const [axis,ks] of Object.entries(keys)){totals[axis]={};counts[axis]={};means[axis]={};n[axis]=0;for(const k of ks){totals[axis][k]=0;counts[axis][k]=0}}
+  for(const q of form.filter(q=>q.context===context)){
+   const a=answers[q.id];if(a==="na")continue;if(!Number.isInteger(a)||a<1||a>5)throw Error("invalid response");
+   const axis=q.axis==="R"||q.axis==="W"?"B":q.axis;
+   totals[axis][q.key]+=(a-1)/4;counts[axis][q.key]++;n[axis]++;
+  }
+  for(const [axis,ks] of Object.entries(keys)){
+   for(const k of ks)means[axis][k]=counts[axis][k]?totals[axis][k]/counts[axis][k]:null;
+   ready[axis]=n[axis]===expected[axis]&&[...ks].every(k=>counts[axis][k]>0);
+  }
+  const ranked=ready.B&&ready.S&&ready.U?codes.map(code=>({code,score:(means.B[code[0]]+means.S[code[1]]+means.U[code[2]])/3})).sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code)):[];
+  const insufficient=!ranked.length||!ready.IO;
+  const high=ranked[0]?.score,near=ranked.filter(x=>high-x.score<=.08+1e-9);
+  const undifferentiated=!insufficient&&(near.length>4||high-ranked.at(-1).score<.08||high<=.5);
+  let best=ranked.filter(x=>high-x.score<=1e-9).map(x=>x.code),tieBreak=null;
+  if(!insufficient){
+   for(const [i,axis] of ['B','S','U'].entries()){
+    if(best.length<=1)break;
+    const options=[...new Set(best.map(code=>code[i]))].sort();
+    if(options.length<=1)continue;
+    const key=context+'_'+axis;
+    if(!options.includes(tieAnswers[key])){tieBreak={context,axis,key,options};break}
+    best=best.filter(code=>code[i]===tieAnswers[key]);
+   }
+  }
+  const delta=ready.IO?means.IO.I-means.IO.O:0;
+  const io=delta>1e-9?['I']:delta< -1e-9?['O']:['I','O'];
+  if(!insufficient&&!tieBreak&&io.length>1){
+   const key=context+'_IO';
+   if(io.includes(tieAnswers[key]))io.splice(0,io.length,tieAnswers[key]);
+   else tieBreak={context,axis:'IO',key,options:io.slice()};
+  }
+  const code=!insufficient&&!tieBreak&&best.length===1&&io.length===1?best[0]+io[0]:null;
+  return {context,n,counts,means,ready,ranked,code,insufficient,undifferentiated,io,tieBreak};
  }
- const io=ready.IO&&means.IO.I-means.IO.O>1e-9?['I']:ready.IO&&means.IO.O-means.IO.I>1e-9?['O']:['I','O'];
- if(!insufficient&&!tieBreak&&io.length>1){
-  if(io.includes(tieAnswers.IO))io.splice(0,io.length,tieAnswers.IO);
-  else tieBreak={axis:'IO',options:io.slice()};
- }
- const candidates=!insufficient&&!tieBreak&&best.length===1&&io.length===1?[best[0]+io[0]]:[];
- return {n,counts,means,ready,ranked,candidates,insufficient,undifferentiated,ambiguous:false,io,tieBreak};
+ const work=profile('work'),privateProfile=profile('private');
+ const insufficient=work.insufficient||privateProfile.insufficient;
+ return {profiles:{work,private:privateProfile},insufficient,tieBreak:insufficient?null:work.tieBreak||privateProfile.tieBreak};
 }
 return {bank,codes,draw,score};})();
 if(typeof module==='object'&&module.exports)module.exports=APMCDailyBank;
