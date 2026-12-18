@@ -645,7 +645,7 @@ const bank=[
 const codes=["ACM","AAC","AAP","APM","PAC","PPA","PPM","PMC","MPA","MMP","MMC","MCA","CMP","CCM","CCA","CAP"];
 function shuffle(xs,rng=Math.random){const a=xs.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function draw(previousIds=[],rng=Math.random){const prev=new Set(previousIds),slots=[...new Set(bank.map(q=>q.slot))];const chosen=slots.map(slot=>{const pool=bank.filter(q=>q.slot===slot);return shuffle(pool.filter(q=>!prev.has(q.id)),rng)[0]||shuffle(pool,rng)[0]});return shuffle(chosen,rng)}
-function score(answers,form){
+function score(answers,form,tieAnswers={}){
  if(form.length!==40||new Set(form.map(q=>q.id)).size!==40||Object.keys(answers).length!==40)throw Error("40 answers required");
  const keys={R:"APMC",W:"APMC",S:"APMC",U:"APMC",IO:"IO"};
  const totals={},counts={},means={},n={},ready={};
@@ -654,10 +654,25 @@ function score(answers,form){
  for(const [axis,ks] of Object.entries(keys)){for(const k of ks)means[axis][k]=counts[axis][k]?totals[axis][k]/counts[axis][k]:null;ready[axis]=n[axis]>=({R:6,W:6,S:8,U:6,IO:3}[axis])&&[...ks].every(k=>counts[axis][k]>=(axis==="S"?2:1))}
  const ranked=ready.R&&ready.S&&ready.U?codes.map(code=>({code,score:(means.R[code[0]]+means.S[code[1]]+means.U[code[2]])/3})).sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code)):[];
  const near=ranked.filter(x=>ranked[0].score-x.score<=.08+1e-9);
- const io=!ready.IO||Math.abs(means.IO.I-means.IO.O)<=.125+1e-9||Math.max(means.IO.I,means.IO.O)<=.5?["I","O"]:[means.IO.I>means.IO.O?"I":"O"];
- const insufficient=!ranked.length;const undifferentiated=!insufficient&&(near.length>4||ranked[0].score-ranked.at(-1).score<.08||ranked[0].score<=.5);
- const candidates=insufficient||undifferentiated?[]:near.flatMap(x=>io.map(k=>x.code+k));
- return {n,counts,means,ready,ranked,candidates,insufficient,undifferentiated,ambiguous:candidates.length>1,io};
+ const insufficient=!ranked.length;
+ const undifferentiated=!insufficient&&(near.length>4||ranked[0].score-ranked.at(-1).score<.08||ranked[0].score<=.5);
+ let best=ranked.filter(x=>ranked[0].score-x.score<=1e-9).map(x=>x.code);
+ let tieBreak=null;
+ // Ask a direct preference only when the highest scores are exactly tied.
+ for(const [i,axis] of ['R','S','U'].entries()){
+  if(best.length<=1)break;
+  const options=[...new Set(best.map(code=>code[i]))].sort();
+  if(options.length<=1)continue;
+  if(!options.includes(tieAnswers[axis])){tieBreak={axis,options};break}
+  best=best.filter(code=>code[i]===tieAnswers[axis]);
+ }
+ const io=ready.IO&&means.IO.I-means.IO.O>1e-9?['I']:ready.IO&&means.IO.O-means.IO.I>1e-9?['O']:['I','O'];
+ if(!insufficient&&!tieBreak&&io.length>1){
+  if(io.includes(tieAnswers.IO))io.splice(0,io.length,tieAnswers.IO);
+  else tieBreak={axis:'IO',options:io.slice()};
+ }
+ const candidates=!insufficient&&!tieBreak&&best.length===1&&io.length===1?[best[0]+io[0]]:[];
+ return {n,counts,means,ready,ranked,candidates,insufficient,undifferentiated,ambiguous:false,io,tieBreak};
 }
 return {bank,codes,draw,score};})();
 if(typeof module==='object'&&module.exports)module.exports=APMCDailyBank;
