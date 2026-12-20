@@ -5,7 +5,7 @@ const scaleLabels={5:'とても当てはまる',4:'やや当てはまる',3:'ど
 const historyKey='apmc-likert-v09-last-completed';
 let form=[],answers={},index=0,result=null,tieAnswers={};
 function readHistory(){try{const h=JSON.parse(localStorage.getItem(historyKey)||'null');return h&&Array.isArray(h.ids)&&h.ids.length===40&&new Set(h.ids).size===40&&h.ids.every(id=>Number.isInteger(id)&&id>=1&&id<=80)?h:null}catch{return null}}
-function saveHistory(){try{localStorage.setItem(historyKey,JSON.stringify({ids:form.map(q=>q.id),version:'0.9.5'}));return true}catch{return false}}
+function saveHistory(){try{localStorage.setItem(historyKey,JSON.stringify({ids:form.map(q=>q.id),version:'0.9.6'}));return true}catch{return false}}
 let scrollGeneration=0;
 function navigateScroll(target){
  const generation=++scrollGeneration;
@@ -154,13 +154,12 @@ function profileSection(context,code){
  if(context==='work'){
   intro.append(el('h4','仕事での強み（仮説）'),el('p',t.core),el('h4','考えを深める方法'),el('p',t[io]));
  }else{
-  intro.append(el('h4','人との関わり・過ごし方'),el('p',privateDescriptions[base][1]),el('h4','考えを深める方法'),el('p',io==='I'?'情報や相手の話を受け取り、じっくり整理することで考えが深まる傾向があります。':'話す・書く・試すなど、外に表現しながら考えが深まる傾向があります。'));
+  intro.append(el('h4','人との関わり・過ごし方'),el('p',privateDescriptions[base][1]),el('h4','考えを深める方法'),el('p',APMC_PRIVATE_PROFILES[base][io]));
  }
  overview.append(intro);p.append(overview);
- if(context==='work'){
-  const more=el('div',undefined,'profile-detail');more.append(el('h3','仕事面の詳しい解説'));
-  t.sections.forEach((s,i)=>{if(s.title==='タイプ相性')return;const d=el('details');d.open=i===0;d.append(el('summary',s.title));s.lines.forEach(line=>d.append(el('p',line)));more.append(d)});p.append(more);
- }
+ const sections=context==='work'?t.sections:APMC_PRIVATE_PROFILES[base].sections;
+ const more=el('div',undefined,'profile-detail');more.append(el('h3',contexts[context]+'の詳しい解説'));
+ sections.forEach((s,i)=>{if(s.title==='タイプ相性')return;const d=el('details');d.open=i===0;d.append(el('summary',s.title));s.lines.forEach(line=>d.append(el('p',line)));more.append(d)});p.append(more);
  const map=el('details',undefined,'profile-more');map.append(el('summary',contexts[context]+'の相関図'),APMCCircle.map(code));p.append(map);
  const b=el('button',contexts[context]+'の相性を見る','secondary profile-relationship');b.type='button';b.onclick=()=>openRelationship(context);p.append(b);
  return p;
@@ -178,5 +177,5 @@ function renderResult(){
  host.append(el('p','仕事面とプライベート面を各20問で別々に判定しています。自己申告に基づく試作版で、実際の能力・適性や診断確率を表すものではありません。','note'));
 }
 $('copy').onclick=async()=>{try{const r=result.profiles;await navigator.clipboard.writeText('APMC社会人立ち位置診断（試作版）\n仕事面：'+formatType(r.work.code)+'\nプライベート面：'+formatType(r.private.code));$('status').textContent='コピーしました。'}catch{$('status').textContent='コピーできませんでした。'}};
-$('download').onclick=()=>{const at=new Date().toISOString(),r=result.profiles,tieKeys=['work_B','work_S','work_U','work_IO','private_B','private_S','private_U','private_IO'];const rows=[['version','completed_at','position','question_id','slot','context','axis','key','statement','rating_1_to_5','response_label','work_type','private_type','work_undifferentiated','private_undifferentiated',...tieKeys.map(k=>'tie_break_'+k)],...form.map((q,i)=>['0.9.5',at,i+1,q.id,q.slot,q.context,q.axis,q.key,q.text,answers[q.id],scaleLabels[answers[q.id]],r.work.code,r.private.code,r.work.undifferentiated,r.private.undifferentiated,...tieKeys.map(k=>tieAnswers[k])])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='apmc-likert-v095-response.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='CSV保存を開始しました。'};
+$('download').onclick=()=>{const at=new Date().toISOString(),r=result.profiles,tieKeys=['work_B','work_S','work_U','work_IO','private_B','private_S','private_U','private_IO'];const rows=[['version','completed_at','position','question_id','slot','context','axis','key','statement','rating_1_to_5','response_label','work_type','private_type','work_undifferentiated','private_undifferentiated',...tieKeys.map(k=>'tie_break_'+k)],...form.map((q,i)=>['0.9.6',at,i+1,q.id,q.slot,q.context,q.axis,q.key,q.text,answers[q.id],scaleLabels[answers[q.id]],r.work.code,r.private.code,r.work.undifferentiated,r.private.undifferentiated,...tieKeys.map(k=>tieAnswers[k])])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='apmc-likert-v096-response.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='CSV保存を開始しました。'};
 $('returnResult').onclick=()=>show('result');
