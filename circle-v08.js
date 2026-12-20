@@ -13,16 +13,27 @@ const direction=cw===0?"同じ位置":cw===8?"真正面":cw<8?"時計回り・�
 return {from,to,cw,distance,opposite,title,description,direction}}
 const shortNames=['開拓','突撃','遂行','攻略','創策','設計','守備','適応','統率','鉄壁','調和','支援','構想','発明','冒険','具現'];
 const point=i=>({x:180+132*Math.cos((191.25+i*22.5)*Math.PI/180),y:180+132*Math.sin((191.25+i*22.5)*Math.PI/180)});
-function map(a,b=null){
+function map(a,b=null,options={}){
  const from=position(a),to=b?position(b):null,r=b?relation(a,b):null;
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 360');svg.setAttribute('role','img');svg.setAttribute('aria-label','あなたは'+from+'番'+(to?'、相手は'+to+'番':''));svg.classList.add('apmc-circle');
+ const fromLabel=options.fromLabel||'あなた',toLabel=options.toLabel||'相手';
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 360');svg.setAttribute('role','img');svg.setAttribute('aria-label',fromLabel+'は'+from+'番'+(to?'、'+toLabel+'は'+to+'番':''));svg.classList.add('apmc-circle');
  function add(tag,attrs,value){const e=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(value!==undefined)e.textContent=value;svg.append(e);return e}
  [['#ff9991',0,0],['#62bff1',180,0],['#ffef72',180,180],['#9ae66d',0,180]].forEach(([fill,x,y])=>add('rect',{x,y,width:180,height:180,fill}));
  [[80,19,'行動型 A'],[280,19,'計画型 P'],[280,350,'管理型 M'],[80,350,'発想型 C']].forEach(([x,y,t])=>add('text',{x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#17252e'},t));
  add('circle',{cx:180,cy:180,r:132,fill:'none',stroke:'#35434b','stroke-opacity':.35});
  if(r&&from!==to){const p=point(from-1),q=point(to-1);add('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:r.distance===8?'#9d2634':'#176a59','stroke-width':4,'stroke-dasharray':r.distance===8?'none':'7 4'})}
  for(let i=0;i<16;i++){const p=point(i),n=i+1,me=n===from,other=n===to; if(me||other)add('circle',{cx:p.x,cy:p.y,r:20,fill:'none',stroke:me?'#fff':'#153f9e','stroke-width':4});if(me&&other)add('circle',{cx:p.x,cy:p.y,r:23,fill:'none',stroke:'#153f9e','stroke-width':2});add('circle',{cx:p.x,cy:p.y,r:15,fill:me?'#8d2440':other?'#153f9e':'#222'});add('text',{x:p.x,y:p.y+4.3,'text-anchor':'middle',fill:'white','font-size':12,'font-weight':700},String(n).padStart(2,'0'));const tx=180+(p.x-180)*.77,ty=180+(p.y-180)*.77;add('text',{x:tx,y:ty+4,'text-anchor':'middle','font-size':11,fill:'#17252e','font-weight':700},shortNames[i])}
- const title=el('div',undefined,'apmc-map');title.append(svg,el('p','あなた：'+String(from).padStart(2,'0')+' '+TYPES[a.slice(0,3)].name+(to?' ／ 相手：'+String(to).padStart(2,'0')+' '+TYPES[b.slice(0,3)].name:''),'apmc-map-key'),el('p','時計回り：尊敬・リスペクト ／ 反時計回り：教育・相談を受ける ／ 対角：意見交換・対立','note'));if(r)title.append(el('p',r.direction+'・最短距離 '+r.distance+' / 8','note'));return title;
+ const title=el('div',undefined,'apmc-map');title.append(svg);
+ if(options.comparison&&to){
+  const legend=el('div',undefined,'comparison-legend');
+  legend.append(el('p','● '+fromLabel+'：'+String(from).padStart(2,'0')+' '+TYPES[a.slice(0,3)].name,'comparison-private-marker'),el('p','● '+toLabel+'：'+String(to).padStart(2,'0')+' '+TYPES[b.slice(0,3)].name,'comparison-work-marker'));title.append(legend);
+  if(from===to)title.append(el('p','基本タイプは同じ位置に重なっています。','note'));
+  else title.append(el('p','プライベート面から仕事面への方向：'+r.direction,'note'));
+ }else{
+  title.append(el('p',fromLabel+'：'+String(from).padStart(2,'0')+' '+TYPES[a.slice(0,3)].name+(to?' ／ '+toLabel+'：'+String(to).padStart(2,'0')+' '+TYPES[b.slice(0,3)].name:''),'apmc-map-key'),el('p','時計回り：尊敬・リスペクト ／ 反時計回り：教育・相談を受ける ／ 対角：意見交換・対立','note'));
+  if(r)title.append(el('p',r.direction+'・最短距離 '+r.distance+' / 8','note'));
+ }
+ return title;
 }
 function suggestions(a){const n=position(a)-1;const at=d=>ORDER[(n+d+16)%16];return [
 {title:'一緒に仕事を進めたい・学びたい',note:'時計回りの近い仲間（暫定）',codes:[at(1),at(2),at(3)]},
