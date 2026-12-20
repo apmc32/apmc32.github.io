@@ -5,7 +5,7 @@ const scaleLabels={5:'とても当てはまる',4:'やや当てはまる',3:'ど
 const historyKey='apmc-likert-v09-last-completed';
 let form=[],answers={},index=0,result=null,tieAnswers={};
 function readHistory(){try{const h=JSON.parse(localStorage.getItem(historyKey)||'null');return h&&Array.isArray(h.ids)&&h.ids.length===40&&new Set(h.ids).size===40&&h.ids.every(id=>Number.isInteger(id)&&id>=1&&id<=80)?h:null}catch{return null}}
-function saveHistory(){try{localStorage.setItem(historyKey,JSON.stringify({ids:form.map(q=>q.id),version:'0.9.4'}));return true}catch{return false}}
+function saveHistory(){try{localStorage.setItem(historyKey,JSON.stringify({ids:form.map(q=>q.id),version:'0.9.5'}));return true}catch{return false}}
 let scrollGeneration=0;
 function navigateScroll(target){
  const generation=++scrollGeneration;
@@ -87,6 +87,60 @@ function openRelationship(context){
  const label=el('p','あなたの'+contexts[context]+'：'+formatType(code),'context-label');
  host.insertBefore(label,host.firstChild);show('relationships');
 }
+const roleTendencies={A:'行動を起こすこと',P:'計画や優先順位を考えること',M:'人や状況を整えること',C:'新しい発想や可能性を考えること'};
+function compareProfiles(work,privateCode){
+ const relation=APMCCircle.relation(privateCode,work),d=relation.distance;
+ const privateName=TYPES[privateCode.slice(0,3)].name,workName=TYPES[work.slice(0,3)].name;
+ const sameBase=privateCode.slice(0,3)===work.slice(0,3),sameIO=privateCode[3]===work[3],samePrimary=privateCode[0]===work[0];
+ let category,title,description,advice;
+ if(sameBase){
+  category='aligned';title='自然に力を発揮しやすい立ち位置';
+  description='仕事とプライベートで基本タイプが同じです。普段の自分の考え方や行動を仕事でも活かしやすく、現在の役割が自分に合っていると感じられる可能性があります。';
+  advice='自分が自然にできている仕事や、やりがいを感じる場面を確認し、その強みを活かせる役割や進め方を増やしてみましょう。';
+ }else if(d<=3){
+  category='aligned';title='相性がよく、進めやすい立ち位置';
+  description=(samePrimary?'どちらも'+roleTendencies[privateCode[0]]+'を軸にしており、':'基本タイプは異なりますが、')+'相関図上では近い立ち位置です。プライベートで使っている考え方を仕事にも応用しやすく、役割の切り替えが比較的自然にできる可能性があります。';
+  advice='普段から得意なやり方を仕事にも取り入れつつ、仕事面のタイプならではの強みを伸ばしましょう。';
+ }else if(relation.opposite&&d<=5){
+  category='complementary';title='違う視点を補い合える立ち位置';
+  description='相関図では対角の領域にありますが、比較的近い位置関係です。APMCでは反発よりも尊敬・相談を通じた意見交換が期待できる組み合わせと考えます。普段の自分と異なる役割でも、違いを活かして仕事を進められる可能性があります。';
+  advice='仕事で求められる進め方を、普段の得意な考え方と組み合わせてみましょう。どちらか一方を無理に抑える必要はありません。';
+ }else if(d===8){
+  category='opposed';title='反発しやすく、違和感が出やすい立ち位置';
+  description='相関図上で真正面にあり、判断の基準や進め方が大きく異なる組み合わせです。仕事で普段と反対の振る舞いを続けると、自分らしく進められず、仕事や今の役割が合っていないと感じることがあるかもしれません。一方で、違う視点を使い分けることは強みにもなり得ます。';
+  advice='どの作業や場面で無理を感じるのかを切り分け、得意な進め方を取り入れられる余地や役割分担について相談してみましょう。';
+ }else if(relation.opposite){
+  category='tension';title='考え方の違いで負担が生じることもある立ち位置';
+  description='相関図では対角の領域にあり、真正面に近い位置関係です。仕事での進め方が普段の感覚と食い違いやすく、意識的な切り替えを続けることで疲れや違和感につながる可能性があります。';
+  advice='仕事の中で自分の得意な方法を使える場面と、周りに合わせている場面を整理し、無理なく続けられる工夫を考えてみましょう。';
+ }else{
+  category='complementary';title='役割を切り替え、強みを広げられる立ち位置';
+  const direction=relation.cw<8?'尊敬・学び':'教育・相談';
+  description='相関図では'+direction+'の方向にあり、別のやり方を取り入れたり、自分の強みを違う役割に活かしたりしやすい関係と考えます。仕事とプライベートで違う振る舞いをすること自体は不自然ではありません。ただし、切り替えに負担を感じていないかも大切です。';
+  advice='それぞれの役割で得意なことを確認し、仕事中にも普段の自分らしい進め方を使える工夫を取り入れてみましょう。';
+ }
+ const privateRole=roleTendencies[privateCode[0]],workRole=roleTendencies[work[0]];
+ const difference=samePrimary?'どちらの場面でも、'+privateRole+'を軸にする傾向があります。':'プライベートでは'+privateRole+'、仕事では'+workRole+'を軸にする傾向が見られます。';
+ const ioExplanation=sameIO?'両方とも'+ioName(work)+'で、考えを深める方法は共通しています。':'プライベートでは'+ioName(privateCode)+'、仕事では'+ioName(work)+'です。考えを深める方法も切り替えているため、自分が使いやすい情報整理や伝え方を確保するとよいでしょう。';
+ return {category,title,description,advice,difference,ioExplanation,relation,privateName,workName};
+}
+function summaryCard(context,code){
+ const base=code.slice(0,3),t=TYPES[base],card=el('article',undefined,'result-summary-card '+base[0].toLowerCase());
+ card.append(el('h2',context==='work'?'仕事でのあなた':'プライベートでのあなた','summary-context'),el('div',typeKey(code),'typecode'),el('h3',t.name,'summary-name'),el('p',ioName(code),'summary-io'));
+ const img=imageFor(code);if(img)card.append(img);
+ const b=el('button',contexts[context]+'の詳細へ','secondary');b.type='button';b.onclick=()=>$('profile-'+context).scrollIntoView({block:'start',behavior:'auto'});card.append(b);
+ return card;
+}
+function comparisonPanel(work,privateCode){
+ const c=compareProfiles(work,privateCode),p=el('section',undefined,'panel comparison-panel '+c.category);
+ p.append(el('h2','仕事とプライベートの相性'));
+ p.append(el('h3',c.title,'comparison-title'),el('p',c.difference),el('p',c.description),el('p',c.ioExplanation));
+ p.append(el('h3','仕事を進めやすくするヒント'),el('p',c.advice));
+ const map=el('details',undefined,'comparison-map');
+ map.append(el('summary','2つの立ち位置を相関図で見る'),APMCCircle.map(privateCode,work,{fromLabel:'プライベート面',toLabel:'仕事面',comparison:true}));p.append(map);
+ p.append(el('p','APMCの円環上の位置関係を使った仮説です。仕事の適性・能力・ストレスの有無を判定するものではありません。実際の仕事内容や人間関係、働く環境なども考慮してください。','note'));
+ return p;
+}
 function profileSection(context,code){
  const base=code.slice(0,3),io=code.slice(-1),t=TYPES[base],p=el('section',undefined,'panel profile-section '+base[0].toLowerCase());
  p.id='profile-'+context;
@@ -118,14 +172,11 @@ function renderResult(){
  $('copy').disabled=!has;$('download').disabled=!has;
  if(!has){p.append(el('h1','判定に必要な回答が不足しています','resulttitle'),el('p','もう一度診断して、40問すべてに回答してください。'));return}
  p.append(el('h1','あなたのタイプはこれです','resulttitle'));
- const nav=el('nav',undefined,'profile-nav');nav.setAttribute('aria-label','結果の表示位置');
- for(const context of ['work','private']){
-  const b=el('button',contexts[context]+'の結果へ','secondary');b.type='button';b.onclick=()=>$('profile-'+context).scrollIntoView({block:'start',behavior:'auto'});nav.append(b);
- }
- p.append(nav);
+ const summaries=el('div',undefined,'result-summary-grid');summaries.append(summaryCard('work',work),summaryCard('private',privateCode));p.append(summaries);
+ host.append(comparisonPanel(work,privateCode));
  host.append(profileSection('work',work),profileSection('private',privateCode));
  host.append(el('p','仕事面とプライベート面を各20問で別々に判定しています。自己申告に基づく試作版で、実際の能力・適性や診断確率を表すものではありません。','note'));
 }
 $('copy').onclick=async()=>{try{const r=result.profiles;await navigator.clipboard.writeText('APMC社会人立ち位置診断（試作版）\n仕事面：'+formatType(r.work.code)+'\nプライベート面：'+formatType(r.private.code));$('status').textContent='コピーしました。'}catch{$('status').textContent='コピーできませんでした。'}};
-$('download').onclick=()=>{const at=new Date().toISOString(),r=result.profiles,tieKeys=['work_B','work_S','work_U','work_IO','private_B','private_S','private_U','private_IO'];const rows=[['version','completed_at','position','question_id','slot','context','axis','key','statement','rating_1_to_5','response_label','work_type','private_type','work_undifferentiated','private_undifferentiated',...tieKeys.map(k=>'tie_break_'+k)],...form.map((q,i)=>['0.9.4',at,i+1,q.id,q.slot,q.context,q.axis,q.key,q.text,answers[q.id],scaleLabels[answers[q.id]],r.work.code,r.private.code,r.work.undifferentiated,r.private.undifferentiated,...tieKeys.map(k=>tieAnswers[k])])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='apmc-likert-v094-response.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='CSV保存を開始しました。'};
+$('download').onclick=()=>{const at=new Date().toISOString(),r=result.profiles,tieKeys=['work_B','work_S','work_U','work_IO','private_B','private_S','private_U','private_IO'];const rows=[['version','completed_at','position','question_id','slot','context','axis','key','statement','rating_1_to_5','response_label','work_type','private_type','work_undifferentiated','private_undifferentiated',...tieKeys.map(k=>'tie_break_'+k)],...form.map((q,i)=>['0.9.5',at,i+1,q.id,q.slot,q.context,q.axis,q.key,q.text,answers[q.id],scaleLabels[answers[q.id]],r.work.code,r.private.code,r.work.undifferentiated,r.private.undifferentiated,...tieKeys.map(k=>tieAnswers[k])])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='apmc-likert-v095-response.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='CSV保存を開始しました。'};
 $('returnResult').onclick=()=>show('result');
