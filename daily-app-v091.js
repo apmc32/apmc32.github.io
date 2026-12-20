@@ -1,13 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const names={A:'行動',P:'計画',M:'管理',C:'発想'};
-const axes={B:'行動の傾向',S:'好む解決方法',U:'共感・納得しやすい考え方',IO:'考えを深める方法'};
 const contexts={work:'仕事面',private:'プライベート面'};
 const scaleLabels={5:'とても当てはまる',4:'やや当てはまる',3:'どちらともいえない',2:'あまり当てはまらない',1:'まったく当てはまらない'};
 const historyKey='apmc-likert-v09-last-completed';
-let form=[],answers={},index=0,result=null,previous=null,tieAnswers={};
-function readHistory(){try{const h=JSON.parse(localStorage.getItem(historyKey)||'null');return h&&Array.isArray(h.ids)&&h.ids.length===40&&new Set(h.ids).size===40&&h.ids.every(id=>Number.isInteger(id)&&id>=1&&id<=80)&&(Array.isArray(h.candidates)||(typeof h.work==='string'&&typeof h.private==='string'))?h:null}catch{return null}}
-function saveHistory(){try{localStorage.setItem(historyKey,JSON.stringify({ids:form.map(q=>q.id),version:'0.9.3',work:result.profiles.work.code,private:result.profiles.private.code,insufficient:result.insufficient,at:new Date().toISOString()}));return true}catch{return false}}
+let form=[],answers={},index=0,result=null,tieAnswers={};
+function readHistory(){try{const h=JSON.parse(localStorage.getItem(historyKey)||'null');return h&&Array.isArray(h.ids)&&h.ids.length===40&&new Set(h.ids).size===40&&h.ids.every(id=>Number.isInteger(id)&&id>=1&&id<=80)?h:null}catch{return null}}
+function saveHistory(){try{localStorage.setItem(historyKey,JSON.stringify({ids:form.map(q=>q.id),version:'0.9.4'}));return true}catch{return false}}
 let scrollGeneration=0;
 function navigateScroll(target){
  const generation=++scrollGeneration;
@@ -18,7 +16,7 @@ function show(id){['home','quiz','tiebreak','result','relationships'].forEach(x=
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function panel(){return el('div',undefined,'panel')}
 function typeKey(code){return code.slice(0,3)+'-'+code.slice(3)}
-function start(){tieAnswers={};previous=readHistory();form=APMCDailyBank.draw(previous?.ids||[]);answers={};index=0;result=null;show('quiz');render()}
+function start(){tieAnswers={};const previous=readHistory();form=APMCDailyBank.draw(previous?.ids||[]);answers={};index=0;result=null;show('quiz');render()}
 function render(focus=true){
  const q=form[index];
  $('count').textContent='QUESTION '+(index+1)+' / 40';
@@ -89,30 +87,29 @@ function openRelationship(context){
  const label=el('p','あなたの'+contexts[context]+'：'+formatType(code),'context-label');
  host.insertBefore(label,host.firstChild);show('relationships');
 }
-function overviewCard(context,code){
- const base=code.slice(0,3),t=TYPES[base],card=el('article',undefined,'profile-card '+base[0].toLowerCase());
- card.append(el('h2',context==='work'?'仕事でのあなた':'プライベートでのあなた','context-heading'),el('div',typeKey(code),'typecode'),el('h3',t.name,'profile-name'),el('p',ioName(code),'profile-io'));
- const img=imageFor(code);if(img)card.append(img);
- card.append(el('p',context==='work'?t.tagline:privateDescriptions[base][0],'profile-summary'));
- const b=el('button',contexts[context]+'の相性を見る','secondary');b.type='button';b.onclick=()=>openRelationship(context);card.append(b);return card;
-}
-function detailPanel(context,code){
- const base=code.slice(0,3),io=code.slice(-1),t=TYPES[base],p=panel();
- p.append(el('h2',contexts[context]+'の詳しい解説'),el('div',formatType(code),'typecode '+base[0].toLowerCase()));
+function profileSection(context,code){
+ const base=code.slice(0,3),io=code.slice(-1),t=TYPES[base],p=el('section',undefined,'panel profile-section '+base[0].toLowerCase());
+ p.id='profile-'+context;
+ p.append(el('h2',context==='work'?'仕事でのあなた':'プライベートでのあなた','context-heading'));
+ const heading=el('div',undefined,'profile-heading');
+ heading.append(el('div',typeKey(code),'typecode'),el('h3',t.name,'profile-name'),el('p',ioName(code),'profile-io'));p.append(heading);
+ const overview=el('div',undefined,'profile-overview'),img=imageFor(code);
+ if(img)overview.append(img);else overview.classList.add('no-image');
+ const intro=el('div',undefined,'profile-intro');
+ intro.append(el('p',context==='work'?t.tagline:privateDescriptions[base][0],'profile-summary'));
  if(context==='work'){
-  p.append(el('h3','仕事での強み（仮説）'),el('p',t.core),el('h3','考えを深める方法'),el('p',t[io]));
-  t.sections.forEach((s,i)=>{if(s.title==='タイプ相性')return;const d=el('details');d.open=i===0;d.append(el('summary',s.title));s.lines.forEach(line=>d.append(el('p',line)));p.append(d)});
+  intro.append(el('h4','仕事での強み（仮説）'),el('p',t.core),el('h4','考えを深める方法'),el('p',t[io]));
  }else{
-  p.append(el('h3','日常での傾向（仮説）'),el('p',privateDescriptions[base][0]),el('h3','人との関わり・過ごし方'),el('p',privateDescriptions[base][1]),el('h3','考えを深める方法'),el('p',io==='I'?'情報や相手の話を受け取り、じっくり整理することで考えが深まる傾向があります。':'話す・書く・試すなど、外に表現しながら考えが深まる傾向があります。'));
+  intro.append(el('h4','人との関わり・過ごし方'),el('p',privateDescriptions[base][1]),el('h4','考えを深める方法'),el('p',io==='I'?'情報や相手の話を受け取り、じっくり整理することで考えが深まる傾向があります。':'話す・書く・試すなど、外に表現しながら考えが深まる傾向があります。'));
  }
- const map=el('details');map.append(el('summary',contexts[context]+'の相関図'),APMCCircle.map(code));p.append(map);return p;
-}
-function bars(profile,axis,parent){
- const expected={B:8,S:4,U:4,IO:4};
- parent.append(el('h3',axes[axis]+'（有効 '+profile.n[axis]+'/'+expected[axis]+'問）'));
- for(const [k,v] of Object.entries(profile.means[axis])){
-  const row=el('div',undefined,'barrow '+k.toLowerCase()),track=el('div',undefined,'track'),fill=el('div',undefined,'fill');fill.style.width=(v===null?0:v*100)+'%';track.append(fill);row.append(el('span',names[k]||k),track,el('b',v===null?'—':Math.round(v*100)));parent.append(row)
+ overview.append(intro);p.append(overview);
+ if(context==='work'){
+  const more=el('div',undefined,'profile-detail');more.append(el('h3','仕事面の詳しい解説'));
+  t.sections.forEach((s,i)=>{if(s.title==='タイプ相性')return;const d=el('details');d.open=i===0;d.append(el('summary',s.title));s.lines.forEach(line=>d.append(el('p',line)));more.append(d)});p.append(more);
  }
+ const map=el('details',undefined,'profile-more');map.append(el('summary',contexts[context]+'の相関図'),APMCCircle.map(code));p.append(map);
+ const b=el('button',contexts[context]+'の相性を見る','secondary profile-relationship');b.type='button';b.onclick=()=>openRelationship(context);p.append(b);
+ return p;
 }
 function renderResult(){
  const host=$('resultContent');host.replaceChildren();$('status').textContent='';const r=result,p=panel();host.append(p);
@@ -121,17 +118,14 @@ function renderResult(){
  $('copy').disabled=!has;$('download').disabled=!has;
  if(!has){p.append(el('h1','判定に必要な回答が不足しています','resulttitle'),el('p','もう一度診断して、40問すべてに回答してください。'));return}
  p.append(el('h1','あなたのタイプはこれです','resulttitle'));
- const cards=el('div',undefined,'profile-grid');cards.append(overviewCard('work',work),overviewCard('private',privateCode));p.append(cards);
- p.append(el('p',work===privateCode?'仕事とプライベートで同じタイプになりました。':work.slice(0,3)===privateCode.slice(0,3)?'基本タイプは同じですが、考えを深める方法（I/O）が場面によって異なります。':'仕事とプライベートで異なるタイプになりました。場面によって振る舞いが変わることは自然です。','note'));
- const stats=panel();host.append(stats);stats.append(el('h2','仕事とプライベートの傾向比較'),el('p','各項目への当てはまり方を0〜100に換算しています。4領域は独立した指標なので、合計100%にはなりません。','note'));
- const grid=el('div',undefined,'profile-stats');for(const context of ['work','private']){const column=el('div');column.append(el('h3',contexts[context],'context-heading'));bars(r.profiles[context],'B',column);const d=el('details');d.append(el('summary','解決方法・共感・I/Oの内訳'));for(const axis of ['S','U','IO'])bars(r.profiles[context],axis,d);column.append(d);grid.append(column)}stats.append(grid);
- host.append(detailPanel('work',work),detailPanel('private',privateCode));
- if(previous){const overlap=form.filter(q=>previous.ids.includes(q.id)).length;const compare=panel();host.append(compare);compare.append(el('h2','前回の診断との比較'),el('p','前回と共通する質問ID：'+overlap+' / 40問'));
-  if(previous.version==='0.9.3'&&previous.work&&previous.private&&TYPES[previous.work.slice(0,3)]&&TYPES[previous.private.slice(0,3)])compare.append(el('p','前回の仕事面：'+formatType(previous.work)),el('p','前回のプライベート面：'+formatType(previous.private)));
-  else compare.append(el('p','前回は旧版のため、仕事面・プライベート面の直接比較はできません。','note'));
+ const nav=el('nav',undefined,'profile-nav');nav.setAttribute('aria-label','結果の表示位置');
+ for(const context of ['work','private']){
+  const b=el('button',contexts[context]+'の結果へ','secondary');b.type='button';b.onclick=()=>$('profile-'+context).scrollIntoView({block:'start',behavior:'auto'});nav.append(b);
  }
+ p.append(nav);
+ host.append(profileSection('work',work),profileSection('private',privateCode));
  host.append(el('p','仕事面とプライベート面を各20問で別々に判定しています。自己申告に基づく試作版で、実際の能力・適性や診断確率を表すものではありません。','note'));
 }
 $('copy').onclick=async()=>{try{const r=result.profiles;await navigator.clipboard.writeText('APMC社会人立ち位置診断（試作版）\n仕事面：'+formatType(r.work.code)+'\nプライベート面：'+formatType(r.private.code));$('status').textContent='コピーしました。'}catch{$('status').textContent='コピーできませんでした。'}};
-$('download').onclick=()=>{const at=new Date().toISOString(),r=result.profiles,tieKeys=['work_B','work_S','work_U','work_IO','private_B','private_S','private_U','private_IO'];const rows=[['version','completed_at','position','question_id','slot','context','axis','key','statement','rating_1_to_5','response_label','work_type','private_type','work_undifferentiated','private_undifferentiated',...tieKeys.map(k=>'tie_break_'+k)],...form.map((q,i)=>['0.9.3',at,i+1,q.id,q.slot,q.context,q.axis,q.key,q.text,answers[q.id],scaleLabels[answers[q.id]],r.work.code,r.private.code,r.work.undifferentiated,r.private.undifferentiated,...tieKeys.map(k=>tieAnswers[k])])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='apmc-likert-v093-response.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='CSV保存を開始しました。'};
+$('download').onclick=()=>{const at=new Date().toISOString(),r=result.profiles,tieKeys=['work_B','work_S','work_U','work_IO','private_B','private_S','private_U','private_IO'];const rows=[['version','completed_at','position','question_id','slot','context','axis','key','statement','rating_1_to_5','response_label','work_type','private_type','work_undifferentiated','private_undifferentiated',...tieKeys.map(k=>'tie_break_'+k)],...form.map((q,i)=>['0.9.4',at,i+1,q.id,q.slot,q.context,q.axis,q.key,q.text,answers[q.id],scaleLabels[answers[q.id]],r.work.code,r.private.code,r.work.undifferentiated,r.private.undifferentiated,...tieKeys.map(k=>tieAnswers[k])])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='apmc-likert-v094-response.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='CSV保存を開始しました。'};
 $('returnResult').onclick=()=>show('result');
