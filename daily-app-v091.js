@@ -124,16 +124,11 @@ function compareProfiles(work,privateCode){
  const ioExplanation=sameIO?'両方とも'+ioName(work)+'で、考えを深める方法は共通しています。':'プライベートでは'+ioName(privateCode)+'、仕事では'+ioName(work)+'です。考えを深める方法も切り替えているため、自分が使いやすい情報整理や伝え方を確保するとよいでしょう。';
  return {category,title,description,advice,difference,ioExplanation,relation,privateName,workName};
 }
-function summaryCard(context,code){
- const base=code.slice(0,3),t=TYPES[base],card=el('article',undefined,'result-summary-card '+base[0].toLowerCase());
- card.append(el('h2',context==='work'?'仕事でのあなた':'プライベートでのあなた','summary-context'),el('div',typeKey(code),'typecode'),el('h3',t.name,'summary-name'),el('p',ioName(code),'summary-io'));
- const img=imageFor(code);if(img)card.append(img);
- const b=el('button',contexts[context]+'の詳細へ','secondary');b.type='button';b.onclick=()=>$('profile-'+context).scrollIntoView({block:'start',behavior:'auto'});card.append(b);
- return card;
-}
 function comparisonPanel(work,privateCode){
  const c=compareProfiles(work,privateCode),p=el('section',undefined,'panel comparison-panel '+c.category);
+ p.append(el('div','YOUR APMC STYLE / 社会人立ち位置診断','eyebrow'),el('h1','あなたの診断結果','resulttitle'));
  p.append(el('h2','仕事とプライベートの相性'));
+ p.append(el('p','仕事面：'+typeKey(work)+' '+c.workName+' ／ プライベート面：'+typeKey(privateCode)+' '+c.privateName,'context-label'));
  p.append(el('h3',c.title,'comparison-title'),el('p',c.difference),el('p',c.description),el('p',c.ioExplanation));
  p.append(el('h3','仕事を進めやすくするヒント'),el('p',c.advice));
  const map=el('details',undefined,'comparison-map');
@@ -165,15 +160,13 @@ function profileSection(context,code){
  return p;
 }
 function renderResult(){
- const host=$('resultContent');host.replaceChildren();$('status').textContent='';const r=result,p=panel();host.append(p);
- p.append(el('div','YOUR APMC STYLE / 社会人立ち位置診断','eyebrow'));
+ const host=$('resultContent');host.replaceChildren();$('status').textContent='';const r=result;
  const work=r.profiles.work.code,privateCode=r.profiles.private.code,has=!!(work&&privateCode);
  $('copy').disabled=!has;$('download').disabled=!has;
- if(!has){p.append(el('h1','判定に必要な回答が不足しています','resulttitle'),el('p','もう一度診断して、40問すべてに回答してください。'));return}
- p.append(el('h1','あなたのタイプはこれです','resulttitle'));
- const summaries=el('div',undefined,'result-summary-grid');summaries.append(summaryCard('work',work),summaryCard('private',privateCode));p.append(summaries);
+ if(!has){const p=panel();host.append(p);p.append(el('div','YOUR APMC STYLE / 社会人立ち位置診断','eyebrow'),el('h1','判定に必要な回答が不足しています','resulttitle'),el('p','もう一度診断して、40問すべてに回答してください。'));return}
  host.append(comparisonPanel(work,privateCode));
- host.append(profileSection('work',work),profileSection('private',privateCode));
+ host.append(profileSection('work',work));
+ host.append(profileSection('private',privateCode));
  host.append(el('p','仕事面とプライベート面を各20問で別々に判定しています。自己申告に基づく試作版で、実際の能力・適性や診断確率を表すものではありません。','note'));
 }
 $('copy').onclick=async()=>{try{const r=result.profiles;await navigator.clipboard.writeText('APMC社会人立ち位置診断（試作版）\n仕事面：'+formatType(r.work.code)+'\nプライベート面：'+formatType(r.private.code));$('status').textContent='コピーしました。'}catch{$('status').textContent='コピーできませんでした。'}};
