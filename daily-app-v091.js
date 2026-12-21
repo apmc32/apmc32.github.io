@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const contexts={work:'仕事面',private:'プライベート面'};
 const scaleLabels={5:'とても当てはまる',4:'やや当てはまる',3:'どちらともいえない',2:'あまり当てはまらない',1:'まったく当てはまらない'};
 const historyKey='apmc-likert-v09-last-completed';
-let form=[],answers={},index=0,result=null,tieAnswers={};
+let form=[],answers={},index=0,result=null,tieAnswers={},previewMode=false;
 function readHistory(){try{const h=JSON.parse(localStorage.getItem(historyKey)||'null');return h&&Array.isArray(h.ids)&&h.ids.length===40&&new Set(h.ids).size===40&&h.ids.every(id=>Number.isInteger(id)&&id>=1&&id<=80)?h:null}catch{return null}}
 function saveHistory(){try{localStorage.setItem(historyKey,JSON.stringify({ids:form.map(q=>q.id),version:'0.9.6'}));return true}catch{return false}}
 let scrollGeneration=0;
@@ -16,7 +16,7 @@ function show(id){['home','quiz','tiebreak','result','relationships'].forEach(x=
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function panel(){return el('div',undefined,'panel')}
 function typeKey(code){return code.slice(0,3)+'-'+code.slice(3)}
-function start(){tieAnswers={};const previous=readHistory();form=APMCDailyBank.draw(previous?.ids||[]);answers={};index=0;result=null;show('quiz');render()}
+function start(){if(previewMode){previewMode=false;$('download').hidden=false;$('copy').hidden=false;$('restart').textContent='もう一度診断する';const u=new URL(location.href);['preview','work','private'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u.pathname+u.search+u.hash)}tieAnswers={};const previous=readHistory();form=APMCDailyBank.draw(previous?.ids||[]);answers={};index=0;result=null;show('quiz');render()}
 function render(focus=true){
  const q=form[index];
  $('count').textContent='QUESTION '+(index+1)+' / 40';
@@ -127,6 +127,7 @@ function compareProfiles(work,privateCode){
 function comparisonPanel(work,privateCode){
  const c=compareProfiles(work,privateCode),p=el('section',undefined,'panel comparison-panel '+c.category);
  p.append(el('div','YOUR APMC STYLE / 社会人立ち位置診断','eyebrow'),el('h1','あなたの診断結果','resulttitle'));
+ if(previewMode)p.append(el('p','【画面確認用サンプル】実際の診断結果ではありません。','context-label'));
  p.append(el('h2','仕事とプライベートの相性'));
  p.append(el('p','仕事面：'+typeKey(work)+' '+c.workName+' ／ プライベート面：'+typeKey(privateCode)+' '+c.privateName,'context-label'));
  p.append(el('h3',c.title,'comparison-title'),el('p',c.difference),el('p',c.description),el('p',c.ioExplanation));
@@ -162,7 +163,7 @@ function profileSection(context,code){
 function renderResult(){
  const host=$('resultContent');host.replaceChildren();$('status').textContent='';const r=result;
  const work=r.profiles.work.code,privateCode=r.profiles.private.code,has=!!(work&&privateCode);
- $('copy').disabled=!has;$('download').disabled=!has;
+ $('copy').disabled=!has||previewMode;$('download').disabled=!has||previewMode;
  if(!has){const p=panel();host.append(p);p.append(el('div','YOUR APMC STYLE / 社会人立ち位置診断','eyebrow'),el('h1','判定に必要な回答が不足しています','resulttitle'),el('p','もう一度診断して、40問すべてに回答してください。'));return}
  host.append(comparisonPanel(work,privateCode));
  host.append(profileSection('work',work));
@@ -172,3 +173,15 @@ function renderResult(){
 $('copy').onclick=async()=>{try{const r=result.profiles;await navigator.clipboard.writeText('APMC社会人立ち位置診断（試作版）\n仕事面：'+formatType(r.work.code)+'\nプライベート面：'+formatType(r.private.code));$('status').textContent='コピーしました。'}catch{$('status').textContent='コピーできませんでした。'}};
 $('download').onclick=()=>{const at=new Date().toISOString(),r=result.profiles,tieKeys=['work_B','work_S','work_U','work_IO','private_B','private_S','private_U','private_IO'];const rows=[['version','completed_at','position','question_id','slot','context','axis','key','statement','rating_1_to_5','response_label','work_type','private_type','work_undifferentiated','private_undifferentiated',...tieKeys.map(k=>'tie_break_'+k)],...form.map((q,i)=>['0.9.6',at,i+1,q.id,q.slot,q.context,q.axis,q.key,q.text,answers[q.id],scaleLabels[answers[q.id]],r.work.code,r.private.code,r.work.undifferentiated,r.private.undifferentiated,...tieKeys.map(k=>tieAnswers[k])])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='apmc-likert-v096-response.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='CSV保存を開始しました。'};
 $('returnResult').onclick=()=>show('result');
+
+// A direct result preview; never records or invents a completed questionnaire.
+function openSamplePreview(){
+ const params=new URLSearchParams(location.search);
+ if(params.get('preview')!=='1')return;
+ const pick=(key,fallback)=>{const raw=(params.get(key)||'').toUpperCase().replace(/-/g,'');return /^[A-Z]{3}[IO]$/.test(raw)&&Object.prototype.hasOwnProperty.call(TYPES,raw.slice(0,3))?raw:fallback};
+ previewMode=true;
+ result={profiles:{work:{code:pick('work','PPAI')},private:{code:pick('private','CCMO')}}};
+ $('copy').hidden=true;$('download').hidden=true;$('restart').textContent='通常の診断を始める';
+ show('result');renderResult();navigateScroll('top');
+}
+openSamplePreview();
